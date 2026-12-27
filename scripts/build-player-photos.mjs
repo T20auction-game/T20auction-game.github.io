@@ -8,7 +8,7 @@ const OUT_DIR = path.resolve('public/players');
 const MANIFEST_OUT = path.resolve('public/player-photos.json');
 const MISSING_REPORT = path.resolve('scripts/missing-real-photos.txt');
 
-const UA = 'IPLAuction2027AssetBuilder/2.0 (https://github.com/afsalcricket-a11y/ipl-auction-v2)';
+const UA = 'T20Auction2027AssetBuilder/2.0 (https://github.com/T20auction-game/T20auction-game.github.io)';
 
 const TEAM_HEX = {
     CSK: '#F5C542', MI: '#005FA2', RCB: '#D71920', KKR: '#5B2C83',

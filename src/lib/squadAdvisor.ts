@@ -371,7 +371,7 @@ export interface SquadAdvice {
     safeMax: number;
 }
 
-const DEFAULT_BASE_URL = 'https://afsalcricket-a11y.github.io/ipl-auction-v2/';
+const DEFAULT_BASE_URL = 'https://t20auction-game.github.io/';
 
 function classifyPresetRole(roleRaw?: string): 'BAT' | 'WK' | 'AR' | 'PACE' | 'SPIN' {
     const r = (roleRaw || '').toLowerCase();

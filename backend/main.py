@@ -23,6 +23,15 @@ SUPABASE_KEY = (
 sb = create_client(SUPABASE_URL, SUPABASE_KEY)
 engine = AuctionEngine(sb)
 
+ALLOWED_ORIGINS = [
+    ALLOWED_ORIGINS = [
+    "https://t20auction-game.github.io",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:4173",
+]
+]
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -31,12 +40,18 @@ async def lifespan(app: FastAPI):
     await engine.stop()
 
 
-app = FastAPI(title="IPL Auction v2 Engine", lifespan=lifespan)
+app = FastAPI(
+    title="T20 Mega Auction 2027 Engine",
+    docs_url=None,
+    redoc_url=None,
+    lifespan=lifespan,
+)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=ALLOWED_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 
