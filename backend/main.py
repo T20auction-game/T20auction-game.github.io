@@ -23,14 +23,12 @@ SUPABASE_KEY = (
 sb = create_client(SUPABASE_URL, SUPABASE_KEY)
 engine = AuctionEngine(sb)
 
-
-   ALLOWED_ORIGINS = [
+ALLOWED_ORIGINS = [
     "https://t20auction-game.github.io",
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     "http://localhost:4173",
 ]
-
 
 
 @asynccontextmanager
