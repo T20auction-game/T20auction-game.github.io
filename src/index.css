@@ -21,6 +21,14 @@
     --grid-line: rgba(56, 189, 248, 0.07);
     --jcol: #00b8ff;
     --jcol-glow: rgba(0, 184, 255, 0.25);
+    /* Fluid Typography Scale (390px mobile -> desktop) */
+    --text-hero: clamp(2.85rem, 6vw + 1rem, 5.5rem);
+    --text-section: clamp(1.6rem, 2.2vw + 0.8rem, 2.6rem);
+    --text-kpi: clamp(1.75rem, 2.4vw + 0.75rem, 2.75rem);
+    --text-body: clamp(0.925rem, 0.35vw + 0.84rem, 1.05rem);
+    /* White Space Rhythm Tokens */
+    --space-hero-y: clamp(2.25rem, 5vw, 5.5rem);
+    --space-section-y: clamp(2rem, 4vw, 4rem);
 }
 
 html[data-theme="cyber"] {
@@ -73,13 +81,15 @@ body {
     margin: 0;
     min-height: 100dvh;
     color: var(--text-main);
-    font-family: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+    font-size: var(--text-body);
     -webkit-font-smoothing: antialiased;
     background-color: var(--bg-canvas);
     /* IPL Studio Navy Backdrop + Diagonal Electric Cyan & Gold Sweeps */
     background-image: linear-gradient(128deg, transparent 0%, transparent 72%, rgba(0, 184, 255, 0.14) 72.2%, rgba(0, 184, 255, 0.24) 79%, transparent 79.2%), linear-gradient(128deg, transparent 0%, transparent 82%, rgba(0, 150, 255, 0.22) 82.2%, rgba(0, 184, 255, 0.08) 92%, transparent 92.2%), linear-gradient(312deg, transparent 0%, transparent 76%, rgba(0, 184, 255, 0.16) 76.2%, rgba(0, 132, 255, 0.26) 84%, transparent 84.2%), radial-gradient(ellipse 80% 45% at 50% -5%, rgba(14, 65, 160, 0.62), transparent 72%), radial-gradient(ellipse 50% 30% at 85% 5%, rgba(245, 197, 66, 0.12), transparent 68%), linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 45%, var(--bg-canvas) 100%);
     background-attachment: fixed;
     overscroll-behavior-y: contain;
+    overflow-x: clip;
 }
 
 .font-display,
@@ -328,4 +338,166 @@ body {
     height: 12px;
     border-radius: 2px;
     animation: confettiFall 2.1s linear forwards;
+}
+
+/* ==================== LOBBY UPGRADE: TYPOGRAPHY & LAYOUT ==================== */
+
+/* 1. Fluid Typography Helpers */
+.fluid-hero {
+    font-size: var(--text-hero);
+    line-height: 0.92;
+}
+
+.fluid-section {
+    font-size: var(--text-section);
+    line-height: 1.05;
+}
+
+.fluid-kpi {
+    font-size: var(--text-kpi);
+    line-height: 1;
+}
+
+/* 2. Variable Font + Kinetic Typography (Hero Headline Only) */
+.hero-kinetic-title {
+    font-family: "Teko", "Barlow Condensed", system-ui, sans-serif;
+    font-size: var(--text-hero);
+    line-height: 0.92;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+    font-variation-settings: "wght" 700;
+    transition: font-variation-settings 0.35s ease, letter-spacing 0.35s ease;
+    animation: heroWeightBreath 4.5s ease-in-out infinite;
+}
+
+    .hero-kinetic-title:hover {
+        font-variation-settings: "wght" 700;
+        letter-spacing: 0.055em;
+    }
+
+@keyframes heroWeightBreath {
+    0%, 100% {
+        font-variation-settings: "wght" 700;
+        letter-spacing: 0.025em;
+    }
+
+    50% {
+        font-variation-settings: "wght" 500;
+        letter-spacing: 0.045em;
+    }
+}
+
+/* 3. Text Reveal (Plays Once on Initial Load) */
+.reveal-mask {
+    display: block;
+    overflow: hidden;
+}
+
+.reveal-line {
+    display: inline-block;
+    transform: translateY(110%);
+    opacity: 0;
+    animation: lineReveal 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.reveal-line-delay-1 {
+    animation-delay: 0.14s;
+}
+
+.reveal-line-delay-2 {
+    animation-delay: 0.28s;
+}
+
+@keyframes lineReveal {
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* 4. White Space Section Breathing Room */
+.lobby-hero-space {
+    padding-block: var(--space-hero-y);
+}
+
+.lobby-section-space {
+    padding-block: var(--space-section-y);
+}
+
+/* 5. Asymmetric Layout (7/5 Desktop Split, Stacks Cleanly on Mobile) */
+.asymmetric-hero {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: center;
+    gap: 2rem;
+}
+
+@media (min-width: 1024px) {
+    .asymmetric-hero {
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        gap: 2.75rem;
+    }
+}
+
+/* 6. Bento Grid (Mixed Tile Sizes on Desktop, Single Column on Mobile) */
+.bento-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+}
+
+@media (min-width: 768px) {
+    .bento-grid {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        grid-auto-rows: minmax(136px, auto);
+        gap: 1.15rem;
+    }
+
+    .bento-featured {
+        grid-column: span 7;
+        grid-row: span 2;
+    }
+
+    .bento-side {
+        grid-column: span 5;
+    }
+
+    .bento-third {
+        grid-column: span 4;
+    }
+}
+
+/* 7. Sticky Section (Pinned Left Setup on Desktop, Unsticks on Mobile) */
+.sticky-arena-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 1.75rem;
+}
+
+@media (min-width: 1024px) {
+    .sticky-arena-layout {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        gap: 2rem;
+    }
+
+    .sticky-panel {
+        position: sticky;
+        top: 1.5rem;
+    }
+}
+
+/* 8. Accessibility: Reduced Motion Fallback */
+@media (prefers-reduced-motion: reduce) {
+    .hero-kinetic-title {
+        animation: none;
+        transition: none;
+        font-variation-settings: "wght" 700;
+    }
+
+    .reveal-line {
+        animation: none;
+        transform: none;
+        opacity: 1;
+    }
 }
