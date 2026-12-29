@@ -26,6 +26,10 @@
     --text-section: clamp(1.6rem, 2.2vw + 0.8rem, 2.6rem);
     --text-kpi: clamp(1.75rem, 2.4vw + 0.75rem, 2.75rem);
     --text-body: clamp(0.925rem, 0.35vw + 0.84rem, 1.05rem);
+    /* Live Auction Room Fluid Scale */
+    --auction-player-name: clamp(1.9rem, 3.8vw + 0.8rem, 3.6rem);
+    --auction-bid-amount: clamp(2.25rem, 4.5vw + 0.9rem, 4.25rem);
+    --auction-timer-size: clamp(1.8rem, 3vw + 0.7rem, 3.1rem);
     /* White Space Rhythm Tokens */
     --space-hero-y: clamp(2.25rem, 5vw, 5.5rem);
     --space-section-y: clamp(2rem, 4vw, 4rem);
@@ -487,17 +491,152 @@ body {
     }
 }
 
-/* 8. Accessibility: Reduced Motion Fallback */
-@media (prefers-reduced-motion: reduce) {
-    .hero-kinetic-title {
-        animation: none;
-        transition: none;
+/* ==================== LIVE AUCTION ROOM: 8 BROADCAST EFFECTS ==================== */
+
+/* 1. Asymmetric Stage (8fr Spotlight Stage / 4fr Live Purse & Chat Rail) */
+.auction-asymmetric-stage {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    align-items: start;
+}
+
+@media (min-width: 1024px) {
+    .auction-asymmetric-stage {
+        grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+        gap: 1.5rem;
+    }
+}
+
+/* 2. Auction Bento HUD (Featured Current Bid Tile + Supporting Stat Tiles) */
+.auction-bento-hud {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.auction-bento-bid {
+    grid-column: span 2;
+}
+
+@media (min-width: 768px) {
+    .auction-bento-hud {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 0.9rem;
+    }
+
+    .auction-bento-bid {
+        grid-column: span 7;
+        grid-row: span 2;
+    }
+
+    .auction-bento-stat {
+        grid-column: span 5;
+    }
+
+    .auction-bento-mini {
+        grid-column: span 4;
+    }
+}
+
+/* 3. White Space Breathing Room around Price & Action Zone */
+.auction-stage-breath {
+    padding: clamp(1.1rem, 2.4vw, 2rem);
+}
+
+/* 4. Sticky Control Bar (Pinned Bid Paddle on Mobile & Desktop Rail) */
+.auction-sticky-paddle {
+    position: sticky;
+    bottom: 0.75rem;
+    z-index: 30;
+}
+
+@media (min-width: 1024px) {
+    .auction-sticky-rail {
+        position: sticky;
+        top: 1rem;
+    }
+}
+
+/* 5. Fluid + Variable Font Display Classes */
+.auction-player-title {
+    font-family: "Teko", "Barlow Condensed", system-ui, sans-serif;
+    font-size: var(--auction-player-name);
+    line-height: 0.94;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    font-variation-settings: "wght" 700;
+}
+
+.auction-timer-readout {
+    font-family: "Teko", "Barlow Condensed", system-ui, sans-serif;
+    font-size: var(--auction-timer-size);
+    line-height: 0.95;
+    font-variant-numeric: tabular-nums;
+    font-variation-settings: "wght" 700;
+}
+
+/* 6. Text Reveal (Re-runs cleanly each time a new player enters via React key) */
+.auction-reveal-mask {
+    display: block;
+    overflow: hidden;
+}
+
+.auction-reveal-line {
+    display: inline-block;
+    transform: translateY(105%);
+    opacity: 0;
+    animation: auctionPlayerReveal 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes auctionPlayerReveal {
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* 7. Kinetic Typography (Weight + Scale Surge on Every Bid Raise) */
+.auction-bid-kinetic {
+    font-family: "Teko", "Barlow Condensed", system-ui, sans-serif;
+    font-size: var(--auction-bid-amount);
+    line-height: 0.9;
+    font-variant-numeric: tabular-nums;
+    display: inline-block;
+    font-variation-settings: "wght" 700;
+    animation: bidKineticSurge 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes bidKineticSurge {
+    0% {
+        transform: scale(1.14);
+        font-variation-settings: "wght" 400;
+        letter-spacing: 0.06em;
+        color: #ffffff;
+    }
+
+    55% {
+        transform: scale(0.98);
         font-variation-settings: "wght" 700;
     }
 
-    .reveal-line {
+    100% {
+        transform: scale(1);
+        font-variation-settings: "wght" 700;
+        letter-spacing: 0.02em;
+    }
+}
+
+/* 8. Accessibility: Reduced Motion Fallback */
+@media (prefers-reduced-motion: reduce) {
+    .hero-kinetic-title,
+    .reveal-line,
+    .auction-reveal-line,
+    .auction-bid-kinetic {
         animation: none;
+        transition: none;
         transform: none;
         opacity: 1;
+        font-variation-settings: "wght" 700;
     }
 }

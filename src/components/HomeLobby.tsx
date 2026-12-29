@@ -92,7 +92,7 @@ function formatTimeAgo(iso?: string): string {
     return `${Math.floor(mins / 60)}H AGO`;
 }
 
-// ==================== 1. BROADCAST COMMAND HOME ====================
+// ==================== 1. INSTANT BROADCAST LOBBY HOME ====================
 export function HomeScreen({ onOpenOfflineAi }: HomeScreenProps) {
     const store = useAuctionStore() as any;
     const savedRoomCode = useAuctionStore((s) => s.savedRoomCode);
@@ -124,10 +124,12 @@ export function HomeScreen({ onOpenOfflineAi }: HomeScreenProps) {
     const [savedCarryover, setSavedCarryover] = useState(() => loadCarryoverSnapshot());
     const [carryInput, setCarryInput] = useState('');
     const [busy, setBusy] = useState(false);
+    const [autoJoiningCode, setAutoJoiningCode] = useState<string | null>(null);
     const [localError, setLocalError] = useState<string | null>(null);
 
     const nameInputRef = useRef<HTMLInputElement | null>(null);
     const hostSectionRef = useRef<HTMLElement | null>(null);
+    const autoJoinedRef = useRef(false);
 
     useEffect(() => {
         if (typeof document !== 'undefined') {
@@ -212,6 +214,38 @@ export function HomeScreen({ onOpenOfflineAi }: HomeScreenProps) {
         });
     };
 
+    // AUTO-JOIN IMMEDIATELY WHEN CLICKING AN INVITE LINK (?join=CODE)
+    useEffect(() => {
+        if (!inviteCode || autoJoinedRef.current) return;
+        autoJoinedRef.current = true;
+
+        const cleanCode = inviteCode.trim().toUpperCase();
+        if (cleanCode.length < 4) return;
+
+        const autoName =
+            localName.trim() || `Manager-${Math.floor(1000 + Math.random() * 9000)}`;
+        if (!localName.trim()) setLocalName(autoName);
+
+        setLocalError(null);
+        setBusy(true);
+        setAutoJoiningCode(cleanCode);
+
+        void (async () => {
+            try {
+                syncFormToStore(autoName, cleanCode);
+                await store.joinRoom(cleanCode);
+                clearJoinCodeFromUrl();
+                setInviteCode('');
+            } catch (err: any) {
+                setLocalError(err?.message || `Could not auto-join room ${cleanCode}.`);
+            } finally {
+                setAutoJoiningCode(null);
+                setBusy(false);
+            }
+        })();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [inviteCode]);
+
     const requireNameOrFocus = (message: string): string | null => {
         const cleanName = localName.trim();
         if (!cleanName) {
@@ -272,170 +306,90 @@ export function HomeScreen({ onOpenOfflineAi }: HomeScreenProps) {
         }
     };
 
+    // INSTANT TRANSITION SCREEN WHILE AUTO-JOINING VIA INVITE LINK
+    if (autoJoiningCode) {
+        return (
+            <div className="mx-auto flex min-h-[70dvh] max-w-lg flex-col items-center justify-center px-4 text-center">
+                <div className="hud-panel-gold hud-chamfer hud-scanline w-full space-y-4 p-8">
+                    <div className="inline-flex items-center gap-2 rounded-sm bg-emerald-500/20 px-3 py-1 font-mono text-[10px] font-black tracking-widest text-emerald-300 uppercase ring-1 ring-emerald-400/40">
+                        <span className="live-dot h-2 w-2 rounded-full bg-emerald-400" />
+                        DIRECT LOBBY LINK DETECTED
+                    </div>
+                    <h1 className="font-broadcast text-4xl font-bold text-white">
+                        ENTERING ROOM <span className="text-amber-400">#{autoJoiningCode}</span>
+                    </h1>
+                    <p className="text-xs text-[var(--text-muted)]">
+                        Connecting to live auction floor as{' '}
+                        <span className="font-bold text-white">{localName || 'Manager'}</span>...
+                    </p>
+                </div>
+            </div>
+        );
+    }
+
     return (
-        <div className="mx-auto max-w-6xl space-y-6 px-4 pb-16 sm:px-6">
-            {/* ==================== 1. ASYMMETRIC HERO + WHITE SPACE + KINETIC / FLUID / REVEAL ==================== */}
-            <header className="lobby-hero-space asymmetric-hero">
-                {/* Left Focal Column (7fr) with Generous White Space */}
-                <div className="space-y-6">
+        <div className="mx-auto max-w-6xl space-y-5 px-3 py-4 pb-16 sm:px-6">
+            {/* ==================== 1. COMPACT INSTANT-LOBBY TOP BAR ==================== */}
+            <header className="hud-panel-gold hud-chamfer hud-scanline flex flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-5">
+                <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center gap-1.5 rounded-sm bg-rose-600/20 px-2.5 py-1 text-[10px] font-black tracking-widest text-rose-400 uppercase ring-1 ring-rose-500/40">
+                        <span className="inline-flex items-center gap-1.5 rounded-sm bg-rose-600/20 px-2 py-0.5 text-[10px] font-black tracking-widest text-rose-400 uppercase ring-1 ring-rose-500/40">
                             <span className="live-dot h-1.5 w-1.5 rounded-full bg-rose-500" />
-                            BROADCAST ENGINE v3.0
+                            LIVE LOBBY
                         </span>
-                        <span className="rounded-sm bg-cyan-500/10 px-2.5 py-1 font-mono text-[10px] font-bold tracking-wider text-cyan-300 ring-1 ring-cyan-400/30">
-                            REAL-TIME MULTIPLAYER + AI
+                        <span className="rounded-sm bg-cyan-500/10 px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-cyan-300 ring-1 ring-cyan-400/30">
+                            BROADCAST ENGINE v3.0 · MULTIPLAYER + AI
                         </span>
                     </div>
 
-                    {/* Variable Font + Fluid Clamp + Kinetic Weight Shift + One-Time Line Reveal */}
-                    <h1 className="hero-kinetic-title text-white">
+                    {/* Variable Font + Kinetic + One-Time Line Reveal (Compact height so lobby is instant) */}
+                    <h1 className="hero-kinetic-title !text-3xl text-white sm:!text-4xl">
                         <span className="reveal-mask">
-                            <span className="reveal-line">T20 MEGA AUCTION</span>
-                        </span>
-                        <span className="reveal-mask">
-                            <span className="reveal-line reveal-line-delay-1 text-amber-400">
-                                2027 WAR ROOM
+                            <span className="reveal-line">
+                                T20 MEGA AUCTION <span className="text-amber-400">2027</span>
                             </span>
                         </span>
                     </h1>
-
-                    <p className="max-w-xl leading-relaxed text-[var(--text-muted)]">
-                        Claim an open franchise in one tap or host a live 10-team auction with
-                        Retention + RTM, Proxy Auto-Bid, Live Trades, Voice Auctioneer, and 2028
-                        Mini-Auction Carryover.
-                    </p>
-
-                    {/* Primary & Secondary CTAs with Clean Breathing Room */}
-                    <div className="flex flex-wrap items-center gap-3 pt-2">
-                        {bestQuickJoinRoom ? (
-                            <button
-                                type="button"
-                                disabled={isLoading}
-                                onClick={() => void handleJoin(bestQuickJoinRoom.code)}
-                                className="paddle-btn inline-flex items-center gap-2 px-6 py-3.5 text-xs sm:text-sm"
-                            >
-                                <Zap className="h-4 w-4" />
-                                QUICK JOIN LIVE TABLE ({bestQuickJoinRoom.code})
-                            </button>
-                        ) : (
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setIsPublicRoom(true);
-                                    scrollToHostPanel();
-                                }}
-                                className="paddle-btn inline-flex items-center gap-2 px-6 py-3.5 text-xs sm:text-sm"
-                            >
-                                <Gavel className="h-4 w-4" />
-                                OPEN PUBLIC WAR ROOM
-                            </button>
-                        )}
-                        <button
-                            type="button"
-                            onClick={() => scrollToHostPanel()}
-                            className="hud-btn-secondary inline-flex items-center gap-2 px-5 py-3.5 text-xs sm:text-sm"
-                        >
-                            HOST CUSTOM ROOM
-                            <ArrowRight className="h-4 w-4 text-cyan-400" />
-                        </button>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] tracking-wider text-slate-400 uppercase">
-                        <span>• Instant Browser Play</span>
-                        <span>• AI Runs Empty Seats</span>
-                        <span>• Friends Take Over Mid-Auction</span>
-                    </div>
                 </div>
 
-                {/* Right Asymmetric Telemetry Card (5fr) */}
-                <div className="hud-panel-gold hud-chamfer hud-scanline space-y-5 p-5 sm:p-6">
-                    <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                        <span className="font-mono text-[11px] font-black tracking-widest text-white uppercase">
-                            LIVE FLOOR TELEMETRY
+                <div className="flex flex-wrap items-center gap-2">
+                    <div className="hidden items-center gap-2 font-mono text-[10px] font-black md:flex">
+                        <span className="hud-tile px-2.5 py-1.5 text-emerald-400">
+                            {publicRooms.length} TABLES · {totalOnlineManagers} ONLINE
                         </span>
-                        <span className="inline-flex items-center gap-1.5 rounded-sm bg-emerald-500/15 px-2 py-0.5 font-mono text-[9px] font-black text-emerald-300 ring-1 ring-emerald-400/35">
-                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                            {totalOnlineManagers} ONLINE
+                        <span className="hud-tile px-2.5 py-1.5 text-amber-300">
+                            {allPlayersCount || 250}+ POOL
                         </span>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-2.5 text-center">
-                        <div className="hud-tile px-2.5 py-3">
-                            <div className="font-broadcast fluid-kpi tabular-nums font-bold text-amber-400">
-                                {publicRooms.length}
-                            </div>
-                            <div className="mt-1 text-[9px] font-bold tracking-widest text-[var(--text-muted)] uppercase">
-                                OPEN TABLES
-                            </div>
-                        </div>
-                        <div className="hud-tile px-2.5 py-3">
-                            <div className="font-broadcast fluid-kpi tabular-nums font-bold text-white">
-                                {allPlayersCount || 250}+
-                            </div>
-                            <div className="mt-1 text-[9px] font-bold tracking-widest text-[var(--text-muted)] uppercase">
-                                PLAYER POOL
-                            </div>
-                        </div>
-                        <div className="hud-tile px-2.5 py-3">
-                            <div className="font-broadcast fluid-kpi tabular-nums font-bold text-emerald-400">
-                                ₹120 CR
-                            </div>
-                            <div className="mt-1 text-[9px] font-bold tracking-widest text-[var(--text-muted)] uppercase">
-                                SALARY CAP
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="rounded-sm border border-white/10 bg-black/40 p-3">
-                        <div className="font-mono text-[10px] font-black tracking-wider text-cyan-300 uppercase">
-                            6 Dynamic AI Owner Personas Active
-                        </div>
-                        <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-muted)]">
-                            Aggressive Shark · Value Sniper · War Spoiler · Bowling First · Batting
-                            Heavy · Late Whale
-                        </p>
+                        <span className="hud-tile px-2.5 py-1.5 text-cyan-300">₹120 CR CAP</span>
                     </div>
 
                     {bestQuickJoinRoom ? (
-                        <div className="flex items-center justify-between gap-2 rounded-sm border border-amber-400/35 bg-amber-950/20 px-3 py-2.5">
-                            <div className="min-w-0">
-                                <div className="font-mono text-[10px] font-black text-amber-300">
-                                    ACTIVE ROOM #{bestQuickJoinRoom.code}
-                                </div>
-                                <div className="truncate text-[11px] text-slate-300">
-                                    {bestQuickJoinRoom.claimedTeams}/10 Seats ·{' '}
-                                    {bestQuickJoinRoom.bid_sec}s Timer
-                                </div>
-                            </div>
-                            <button
-                                type="button"
-                                disabled={isLoading}
-                                onClick={() => void handleJoin(bestQuickJoinRoom.code)}
-                                className="shrink-0 rounded-sm bg-amber-400 px-3 py-1.5 font-mono text-[10px] font-black text-slate-950 uppercase transition hover:brightness-110 disabled:opacity-40"
-                            >
-                                JOIN NOW
-                            </button>
-                        </div>
+                        <button
+                            type="button"
+                            disabled={isLoading}
+                            onClick={() => void handleJoin(bestQuickJoinRoom.code)}
+                            className="paddle-btn inline-flex items-center gap-1.5 px-4 py-2.5 text-[11px]"
+                        >
+                            <Zap className="h-3.5 w-3.5" />
+                            QUICK JOIN ({bestQuickJoinRoom.code})
+                        </button>
                     ) : (
-                        <div className="flex items-center justify-between gap-2 rounded-sm border border-white/10 bg-black/35 px-3 py-2.5 text-[11px] text-slate-300">
-                            <span>No public room open yet — host the first floor!</span>
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setIsPublicRoom(true);
-                                    scrollToHostPanel();
-                                }}
-                                className="shrink-0 font-mono text-[10px] font-black text-amber-300 uppercase hover:text-amber-200"
-                            >
-                                HOST →
-                            </button>
-                        </div>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setIsPublicRoom(true);
+                                scrollToHostPanel();
+                            }}
+                            className="paddle-btn inline-flex items-center gap-1.5 px-4 py-2.5 text-[11px]"
+                        >
+                            <Gavel className="h-3.5 w-3.5" />
+                            HOST PUBLIC ROOM
+                        </button>
                     )}
                 </div>
             </header>
 
-            {/* STATUS ALERTS: ERRORS / INVITE LINK / SAVED SESSION */}
+            {/* STATUS ALERTS: ERRORS / FALLBACK INVITE / SAVED SESSION */}
             {activeError && (
                 <div className="flex items-center justify-between gap-2 rounded-sm border border-rose-500/60 bg-rose-950/75 px-4 py-2.5 text-xs font-bold text-rose-200">
                     <span>{activeError}</span>
@@ -451,20 +405,18 @@ export function HomeScreen({ onOpenOfflineAi }: HomeScreenProps) {
             )}
 
             {inviteCode && (
-                <div className="hud-panel-gold hud-chamfer flex flex-wrap items-center justify-between gap-3 p-4">
+                <div className="hud-panel-gold hud-chamfer flex flex-wrap items-center justify-between gap-3 p-3.5">
                     <div>
                         <div className="flex items-center gap-1.5 font-mono text-[10px] font-black tracking-widest text-[#f5c542] uppercase">
                             <Link2 className="h-3.5 w-3.5" />
-                            ROOM INVITE LINK DETECTED
+                            ROOM INVITE LINK
                         </div>
                         <div className="mt-0.5 text-xs text-slate-200">
-                            Ready to enter room{' '}
+                            Retry joining room{' '}
                             <span className="font-mono font-black tracking-widest text-white">
                                 {inviteCode}
                             </span>
-                            {!localName.trim()
-                                ? ' — enter your manager name below and click Join.'
-                                : '.'}
+                            .
                         </div>
                     </div>
                     <div className="flex items-center gap-2">
@@ -526,185 +478,8 @@ export function HomeScreen({ onOpenOfflineAi }: HomeScreenProps) {
                 </div>
             )}
 
-            {/* ==================== 2. BENTO GRID (INTERACTIVE MODE & FEATURE SHOWCASE) ==================== */}
-            <section className="lobby-section-space space-y-5">
-                <div className="flex flex-wrap items-end justify-between gap-2">
-                    <div>
-                        <span className="font-mono text-[10px] font-black tracking-widest text-cyan-400 uppercase">
-                            CORE PROTOCOLS &amp; ENGINE
-                        </span>
-                        <h2 className="font-broadcast fluid-section mt-1 font-bold text-white">
-                            BUILT FOR REAL BIDDING WARS
-                        </h2>
-                    </div>
-                    <span className="font-mono text-[10px] text-[var(--text-muted)] uppercase">
-                        TAP ANY PROTOCOL TO CONFIGURE ROOM
-                    </span>
-                </div>
-
-                <div className="bento-grid">
-                    {/* Large Featured Tile (7 cols x 2 rows on desktop) */}
-                    <button
-                        type="button"
-                        onClick={() => scrollToHostPanel('ai')}
-                        className="bento-featured hud-panel-gold hud-chamfer flex flex-col justify-between p-6 text-left transition hover:border-amber-400"
-                    >
-                        <div className="space-y-3">
-                            <span className="inline-block rounded-sm bg-amber-400/15 px-2.5 py-0.5 font-mono text-[10px] font-black tracking-widest text-amber-300 uppercase ring-1 ring-amber-400/35">
-                                FLAGSHIP MODE
-                            </span>
-                            <h3 className="text-xl font-extrabold text-white sm:text-2xl">
-                                Hybrid Online + Autonomous AI
-                            </h3>
-                            <p className="max-w-lg text-xs leading-relaxed text-[var(--text-muted)] sm:text-sm">
-                                Start immediately solo or with friends. Self-analyzing AI General
-                                Managers run every open franchise with distinct bidding personas,
-                                and late-joining friends can claim any AI seat mid-auction.
-                            </p>
-                        </div>
-
-                        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
-                            <div className="flex flex-wrap gap-1.5 font-mono text-[10px] font-bold text-slate-200">
-                                <span className="rounded-sm bg-black/50 px-2.5 py-1 ring-1 ring-white/10">
-                                    Mega (250+)
-                                </span>
-                                <span className="rounded-sm bg-black/50 px-2.5 py-1 ring-1 ring-white/10">
-                                    Mini (80 Stars)
-                                </span>
-                                <span className="rounded-sm bg-black/50 px-2.5 py-1 ring-1 ring-white/10">
-                                    Blitz (50 Marquee)
-                                </span>
-                            </div>
-                            <span className="inline-flex items-center gap-1 font-mono text-[10px] font-black text-amber-300 uppercase">
-                                USE HYBRID AI
-                                <ArrowRight className="h-3.5 w-3.5" />
-                            </span>
-                        </div>
-                    </button>
-
-                    {/* Top-Right Compact Bento Tile (5 cols) */}
-                    <button
-                        type="button"
-                        onClick={() => scrollToHostPanel('m2')}
-                        className="bento-side hud-panel hud-chamfer flex flex-col justify-between p-5 text-left transition hover:border-cyan-400"
-                    >
-                        <div>
-                            <span className="inline-block rounded-sm bg-cyan-500/15 px-2 py-0.5 font-mono text-[9px] font-black tracking-widest text-cyan-300 uppercase ring-1 ring-cyan-400/30">
-                                RETENTION &amp; RTM
-                            </span>
-                            <h3 className="mt-2.5 text-lg font-extrabold text-white">
-                                Retention + Live RTM Steals
-                            </h3>
-                            <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
-                                Lock 0–6 pre-auction retentions on official cap slabs and trigger
-                                live Right-to-Match counter-bids before the gavel drops.
-                            </p>
-                        </div>
-                        <div className="mt-3 font-mono text-[10px] font-bold text-cyan-300 uppercase">
-                            Official 2027 Slabs · Up to 6 RTM Cards →
-                        </div>
-                    </button>
-
-                    {/* Bottom-Right Compact Bento Tile (5 cols) */}
-                    <div className="bento-side hud-panel hud-chamfer flex flex-col justify-between p-5">
-                        <div>
-                            <span className="inline-block rounded-sm bg-emerald-500/15 px-2 py-0.5 font-mono text-[9px] font-black tracking-widest text-emerald-300 uppercase ring-1 ring-emerald-400/30">
-                                AUTO-BID &amp; SHORTCUTS
-                            </span>
-                            <h3 className="mt-2.5 text-lg font-extrabold text-white">
-                                Shortlist &amp; Proxy Auto-Bid
-                            </h3>
-                            <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
-                                Set secret max caps per target player so the authoritative server
-                                engine bids incrementally for you without overspending.
-                            </p>
-                        </div>
-                        <div className="mt-3 flex flex-wrap gap-1.5 font-mono text-[9px] text-slate-300">
-                            <span className="rounded-sm bg-black/55 px-1.5 py-0.5 ring-1 ring-white/10">
-                                SPACE Bid
-                            </span>
-                            <span className="rounded-sm bg-black/55 px-1.5 py-0.5 ring-1 ring-white/10">
-                                P Pass
-                            </span>
-                            <span className="rounded-sm bg-black/55 px-1.5 py-0.5 ring-1 ring-white/10">
-                                S Shortlist
-                            </span>
-                            <span className="rounded-sm bg-black/55 px-1.5 py-0.5 ring-1 ring-white/10">
-                                F Franchises
-                            </span>
-                        </div>
-                    </div>
-
-                    {/* Bottom Row: 3 Equal Bento Tiles (4 cols each) */}
-                    <button
-                        type="button"
-                        onClick={() => {
-                            audio.click();
-                            if (onOpenOfflineAi) {
-                                onOpenOfflineAi();
-                            } else {
-                                store.startOfflineAi?.() ?? store.setScreen?.('offline_ai');
-                            }
-                        }}
-                        className="bento-third hud-tile flex flex-col justify-between p-4 text-left"
-                    >
-                        <div className="flex items-center justify-between">
-                            <div className="rounded-sm bg-cyan-500/15 p-2 text-cyan-300">
-                                <WifiOff className="h-4 w-4" />
-                            </div>
-                            <ArrowRight className="h-4 w-4 text-cyan-400" />
-                        </div>
-                        <div className="mt-3">
-                            <div className="text-sm font-black text-white uppercase">
-                                Offline vs AI Arena
-                            </div>
-                            <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-                                Zero-latency local Mega, Mini, or Blitz runs with auto-save.
-                            </p>
-                        </div>
-                    </button>
-
-                    <button
-                        type="button"
-                        onClick={() => {
-                            audio.click();
-                            store.startPractice?.() ?? store.setScreen?.('practice');
-                        }}
-                        className="bento-third hud-tile flex flex-col justify-between p-4 text-left"
-                    >
-                        <div className="flex items-center justify-between">
-                            <div className="rounded-sm bg-amber-500/15 p-2 text-amber-300">
-                                <Sliders className="h-4 w-4" />
-                            </div>
-                            <ArrowRight className="h-4 w-4 text-amber-400" />
-                        </div>
-                        <div className="mt-3">
-                            <div className="text-sm font-black text-white uppercase">
-                                Solo Sandbox Table
-                            </div>
-                            <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-                                Test bid increments, overseas quotas, and Playing XI balance.
-                            </p>
-                        </div>
-                    </button>
-
-                    <div className="bento-third hud-tile flex flex-col justify-between p-4">
-                        <div className="flex items-center gap-1.5 text-[10px] font-black tracking-widest text-amber-300 uppercase">
-                            <Trophy className="h-4 w-4 text-amber-400" />
-                            Official Auction Rules
-                        </div>
-                        <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 font-mono text-[10px] text-slate-200">
-                            <span>CAP: ₹120.00 CR</span>
-                            <span>OVERSEAS: MAX 8</span>
-                            <span>SQUAD: 18 – 25</span>
-                            <span>RET + RTM: 6</span>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* ==================== 3. STICKY SECTION (PINNED ROOM SETUP + SCROLLING ARENA FINDER) ==================== */}
-            <section className="lobby-section-space sticky-arena-layout">
+            {/* ==================== 2. PLAYABLE LOBBY ABOVE THE FOLD (STICKY SETUP + LIVE ARENA FINDER) ==================== */}
+            <section className="sticky-arena-layout">
                 {/* LEFT STICKY COLUMN (5fr): ROOM SETUP stays pinned on desktop */}
                 <aside
                     ref={hostSectionRef}
@@ -1045,7 +820,7 @@ export function HomeScreen({ onOpenOfflineAi }: HomeScreenProps) {
                 </aside>
 
                 {/* RIGHT SCROLLING COLUMN (7fr): PUBLIC ARENA FINDER + JOIN BY CODE + 2028 CARRYOVER */}
-                <div className="space-y-5">
+                <div className="space-y-4">
                     {/* LIVE PUBLIC ARENA FINDER */}
                     <div className="hud-panel hud-chamfer space-y-4 p-4 sm:p-5">
                         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
@@ -1155,7 +930,7 @@ export function HomeScreen({ onOpenOfflineAi }: HomeScreenProps) {
 
                         {/* PUBLIC ROOM CARDS */}
                         {filteredPublicRooms.length === 0 ? (
-                            <div className="rounded-sm border border-dashed border-white/15 bg-black/35 px-4 py-7 text-center">
+                            <div className="rounded-sm border border-dashed border-white/15 bg-black/35 px-4 py-6 text-center">
                                 <p className="text-xs font-bold text-slate-300">
                                     {publicRoomsLoading
                                         ? 'Scanning global servers for open auction rooms...'
@@ -1453,6 +1228,184 @@ export function HomeScreen({ onOpenOfflineAi }: HomeScreenProps) {
                 </div>
             </section>
 
+            {/* ==================== 3. BENTO GRID (BELOW LOBBY: SOLO ARENAS, PROTOCOLS & RULES) ==================== */}
+            <section className="lobby-section-space space-y-4">
+                <div className="flex flex-wrap items-end justify-between gap-2">
+                    <div>
+                        <span className="font-mono text-[10px] font-black tracking-widest text-cyan-400 uppercase">
+                            SOLO ARENAS &amp; PROTOCOLS
+                        </span>
+                        <h2 className="font-broadcast fluid-section mt-1 font-bold text-white">
+                            BUILT FOR REAL BIDDING WARS
+                        </h2>
+                    </div>
+                    <span className="font-mono text-[10px] text-[var(--text-muted)] uppercase">
+                        TAP ANY PROTOCOL TO CONFIGURE ROOM
+                    </span>
+                </div>
+
+                <div className="bento-grid">
+                    {/* Large Featured Tile (7 cols x 2 rows on desktop) */}
+                    <button
+                        type="button"
+                        onClick={() => scrollToHostPanel('ai')}
+                        className="bento-featured hud-panel-gold hud-chamfer flex flex-col justify-between p-6 text-left transition hover:border-amber-400"
+                    >
+                        <div className="space-y-3">
+                            <span className="inline-block rounded-sm bg-amber-400/15 px-2.5 py-0.5 font-mono text-[10px] font-black tracking-widest text-amber-300 uppercase ring-1 ring-amber-400/35">
+                                FLAGSHIP MODE
+                            </span>
+                            <h3 className="text-xl font-extrabold text-white sm:text-2xl">
+                                Hybrid Online + Autonomous AI
+                            </h3>
+                            <p className="max-w-lg text-xs leading-relaxed text-[var(--text-muted)] sm:text-sm">
+                                Start immediately solo or with friends. Six dynamic AI owner
+                                personas (Shark, Value Sniper, War Spoiler, Bowling First, Batting
+                                Heavy, Late Whale) run unclaimed franchises until real managers
+                                claim their seats.
+                            </p>
+                        </div>
+
+                        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
+                            <div className="flex flex-wrap gap-1.5 font-mono text-[10px] font-bold text-slate-200">
+                                <span className="rounded-sm bg-black/50 px-2.5 py-1 ring-1 ring-white/10">
+                                    Mega (250+)
+                                </span>
+                                <span className="rounded-sm bg-black/50 px-2.5 py-1 ring-1 ring-white/10">
+                                    Mini (80 Stars)
+                                </span>
+                                <span className="rounded-sm bg-black/50 px-2.5 py-1 ring-1 ring-white/10">
+                                    Blitz (50 Marquee)
+                                </span>
+                            </div>
+                            <span className="inline-flex items-center gap-1 font-mono text-[10px] font-black text-amber-300 uppercase">
+                                USE HYBRID AI
+                                <ArrowRight className="h-3.5 w-3.5" />
+                            </span>
+                        </div>
+                    </button>
+
+                    {/* Top-Right Compact Bento Tile (5 cols) */}
+                    <button
+                        type="button"
+                        onClick={() => scrollToHostPanel('m2')}
+                        className="bento-side hud-panel hud-chamfer flex flex-col justify-between p-5 text-left transition hover:border-cyan-400"
+                    >
+                        <div>
+                            <span className="inline-block rounded-sm bg-cyan-500/15 px-2 py-0.5 font-mono text-[9px] font-black tracking-widest text-cyan-300 uppercase ring-1 ring-cyan-400/30">
+                                RETENTION &amp; RTM
+                            </span>
+                            <h3 className="mt-2.5 text-lg font-extrabold text-white">
+                                Retention + Live RTM Steals
+                            </h3>
+                            <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
+                                Lock 0–6 pre-auction retentions on official cap slabs and trigger
+                                live Right-to-Match counter-bids before the gavel drops.
+                            </p>
+                        </div>
+                        <div className="mt-3 font-mono text-[10px] font-bold text-cyan-300 uppercase">
+                            Official 2027 Slabs · Up to 6 RTM Cards →
+                        </div>
+                    </button>
+
+                    {/* Bottom-Right Compact Bento Tile (5 cols) */}
+                    <div className="bento-side hud-panel hud-chamfer flex flex-col justify-between p-5">
+                        <div>
+                            <span className="inline-block rounded-sm bg-emerald-500/15 px-2 py-0.5 font-mono text-[9px] font-black tracking-widest text-emerald-300 uppercase ring-1 ring-emerald-400/30">
+                                AUTO-BID &amp; SHORTCUTS
+                            </span>
+                            <h3 className="mt-2.5 text-lg font-extrabold text-white">
+                                Shortlist &amp; Proxy Auto-Bid
+                            </h3>
+                            <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
+                                Set secret max caps per target player so the authoritative server
+                                engine bids incrementally for you without overspending.
+                            </p>
+                        </div>
+                        <div className="mt-3 flex flex-wrap gap-1.5 font-mono text-[9px] text-slate-300">
+                            <span className="rounded-sm bg-black/55 px-1.5 py-0.5 ring-1 ring-white/10">
+                                SPACE Bid
+                            </span>
+                            <span className="rounded-sm bg-black/55 px-1.5 py-0.5 ring-1 ring-white/10">
+                                P Pass
+                            </span>
+                            <span className="rounded-sm bg-black/55 px-1.5 py-0.5 ring-1 ring-white/10">
+                                S Shortlist
+                            </span>
+                            <span className="rounded-sm bg-black/55 px-1.5 py-0.5 ring-1 ring-white/10">
+                                F Franchises
+                            </span>
+                        </div>
+                    </div>
+
+                    {/* Bottom Row: 3 Equal Bento Tiles (4 cols each) */}
+                    <button
+                        type="button"
+                        onClick={() => {
+                            audio.click();
+                            if (onOpenOfflineAi) {
+                                onOpenOfflineAi();
+                            } else {
+                                store.startOfflineAi?.() ?? store.setScreen?.('offline_ai');
+                            }
+                        }}
+                        className="bento-third hud-tile flex flex-col justify-between p-4 text-left"
+                    >
+                        <div className="flex items-center justify-between">
+                            <div className="rounded-sm bg-cyan-500/15 p-2 text-cyan-300">
+                                <WifiOff className="h-4 w-4" />
+                            </div>
+                            <ArrowRight className="h-4 w-4 text-cyan-400" />
+                        </div>
+                        <div className="mt-3">
+                            <div className="text-sm font-black text-white uppercase">
+                                Offline vs AI Arena
+                            </div>
+                            <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+                                Zero-latency local Mega, Mini, or Blitz runs with auto-save.
+                            </p>
+                        </div>
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() => {
+                            audio.click();
+                            store.startPractice?.() ?? store.setScreen?.('practice');
+                        }}
+                        className="bento-third hud-tile flex flex-col justify-between p-4 text-left"
+                    >
+                        <div className="flex items-center justify-between">
+                            <div className="rounded-sm bg-amber-500/15 p-2 text-amber-300">
+                                <Sliders className="h-4 w-4" />
+                            </div>
+                            <ArrowRight className="h-4 w-4 text-amber-400" />
+                        </div>
+                        <div className="mt-3">
+                            <div className="text-sm font-black text-white uppercase">
+                                Solo Sandbox Table
+                            </div>
+                            <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+                                Test bid increments, overseas quotas, and Playing XI balance.
+                            </p>
+                        </div>
+                    </button>
+
+                    <div className="bento-third hud-tile flex flex-col justify-between p-4">
+                        <div className="flex items-center gap-1.5 text-[10px] font-black tracking-widest text-amber-300 uppercase">
+                            <Trophy className="h-4 w-4 text-amber-400" />
+                            Official Auction Rules
+                        </div>
+                        <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 font-mono text-[10px] text-slate-200">
+                            <span>CAP: ₹120.00 CR</span>
+                            <span>OVERSEAS: MAX 8</span>
+                            <span>SQUAD: 18 – 25</span>
+                            <span>RET + RTM: 6</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
             <footer className="border-t border-white/10 pt-6 text-center font-mono text-[10px] text-slate-500">
                 Unofficial fan-made cricket auction simulator built for entertainment. Not
                 affiliated with BCCI, TATA, or official IPL franchises.
@@ -1554,7 +1507,11 @@ export function LobbyScreen() {
                             </span>
                         </div>
                         <h2 className="font-broadcast mt-1 text-3xl leading-none font-bold text-white sm:text-4xl">
-                            {room.name || 'T20 AUCTION HALL'}
+                            <span className="reveal-mask">
+                                <span className="reveal-line">
+                                    {room.name || 'T20 AUCTION HALL'}
+                                </span>
+                            </span>
                         </h2>
                     </div>
 

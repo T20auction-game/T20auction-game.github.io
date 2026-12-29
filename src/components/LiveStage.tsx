@@ -239,7 +239,7 @@ function RtmSheet({ room }: { room: Room }) {
 
     if (stage === 1) {
         return (
-            <div className="ipl-panel border-[#f5c542] bg-[#1a1a08]/90 p-3 space-y-2">
+            <div className="ipl-panel border-[#f5c542] bg-[#1a1a08]/90 p-3.5 space-y-2.5">
                 <div className="flex items-center justify-between">
                     <span className="inline-flex items-center gap-1.5 font-mono text-xs font-black text-[#f5c542] uppercase">
                         <Zap className="h-4 w-4" />
@@ -277,6 +277,9 @@ function RtmSheet({ room }: { room: Room }) {
                                 </button>
                             ))}
                             <input
+                                id="rtm-raise-amount"
+                                name="rtmRaiseAmount"
+                                aria-label="RTM raise amount in Crores"
                                 type="number"
                                 step={0.25}
                                 min={curBid}
@@ -316,7 +319,7 @@ function RtmSheet({ room }: { room: Room }) {
     }
 
     return (
-        <div className="ipl-panel border-emerald-400 bg-emerald-950/40 p-3 space-y-2">
+        <div className="ipl-panel border-emerald-400 bg-emerald-950/40 p-3.5 space-y-2.5">
             <div className="flex items-center gap-1.5 font-mono text-xs font-black text-emerald-300 uppercase">
                 <Zap className="h-4 w-4" />
                 RTM Stage 2 — {room.bidder}
@@ -973,17 +976,21 @@ export function LiveStage() {
 
         return (
             <div className="mx-auto max-w-4xl space-y-4 py-6 pb-16">
-                <div className="ipl-panel-accent space-y-4 p-8 text-center">
+                <div className="ipl-panel-accent auction-stage-breath space-y-4 text-center">
                     <Trophy className="mx-auto h-12 w-12 text-[#f5c542]" />
-                    <div className="font-broadcast text-5xl leading-none font-bold text-white">
-                        AUCTION <span className="text-[#f5c542]">CONCLUDED</span>
+                    <div className="auction-player-title text-white">
+                        <span className="auction-reveal-mask">
+                            <span className="auction-reveal-line">
+                                AUCTION <span className="text-[#f5c542]">CONCLUDED</span>
+                            </span>
+                        </span>
                     </div>
                     <p className="mx-auto max-w-md text-xs text-[var(--text-muted)]">
                         All sets are complete. Build your Pitch Playing XI, watch a Ball-by-Ball
                         Match Thriller, check Auction Awards, or carry your squads into a 2028
                         Mini-Auction.
                     </p>
-                    <div className="flex flex-wrap justify-center gap-2">
+                    <div className="flex flex-wrap justify-center gap-2 pt-2">
                         <button
                             type="button"
                             onClick={() => {
@@ -1121,8 +1128,8 @@ export function LiveStage() {
                                                     toggleUnsoldSelection(pidStr);
                                                 }}
                                                 className={`rounded-sm border px-2.5 py-1 font-mono text-[11px] font-bold transition ${picked
-                                                    ? 'border-[#f5c542] bg-[#f5c542]/20 text-[#ffe07d]'
-                                                    : 'border-[#3898ff]/30 bg-[#061533] text-slate-200 hover:border-[#00b8ff]'
+                                                        ? 'border-[#f5c542] bg-[#f5c542]/20 text-[#ffe07d]'
+                                                        : 'border-[#3898ff]/30 bg-[#061533] text-slate-200 hover:border-[#00b8ff]'
                                                     }`}
                                             >
                                                 {picked ? '✓ ' : '+ '}
@@ -1330,7 +1337,7 @@ export function LiveStage() {
     const origRtm = origTeam ? getTeamRtm(roomTeams, origTeam, retention, activePlan) : 0;
 
     return (
-        <div className="mx-auto max-w-6xl space-y-2 pb-44 sm:space-y-2.5 sm:pb-40">
+        <div className="mx-auto max-w-6xl space-y-2.5 pb-48 sm:space-y-3 sm:pb-44">
             {/* LIVE FLOATING REACTIONS LAYER */}
             <LiveReactionsOverlay reactions={reactions} />
 
@@ -1345,8 +1352,8 @@ export function LiveStage() {
                     </span>
                     <span
                         className={`inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 font-mono text-[9px] font-black sm:px-2 sm:text-[10px] ${isPaused
-                            ? 'border-[#f5c542]/60 bg-[#f5c542]/20 text-[#f5c542]'
-                            : 'border-rose-500/40 bg-rose-600/20 text-rose-300'
+                                ? 'border-[#f5c542]/60 bg-[#f5c542]/20 text-[#f5c542]'
+                                : 'border-rose-500/40 bg-rose-600/20 text-rose-300'
                             }`}
                     >
                         <span
@@ -1384,8 +1391,8 @@ export function LiveStage() {
                                 voiceOn ? 'Mute Voice Auctioneer' : 'Enable Live Voice Auctioneer'
                             }
                             className={`hud-btn-secondary inline-flex items-center gap-1 px-2 py-1.5 font-mono text-[9px] font-black uppercase ${voiceOn
-                                ? 'border-[#f5c542]/60 bg-[#f5c542]/15 text-[#ffe07d]'
-                                : 'text-slate-300'
+                                    ? 'border-[#f5c542]/60 bg-[#f5c542]/15 text-[#ffe07d]'
+                                    : 'text-slate-300'
                                 }`}
                         >
                             {voiceOn ? (
@@ -1520,8 +1527,8 @@ export function LiveStage() {
                                 }
                             }}
                             className={`hud-btn-secondary inline-flex items-center gap-1 px-2.5 py-1.5 text-[10px] disabled:opacity-50 ${isPaused
-                                ? 'border-emerald-400/60 bg-emerald-950/50 text-emerald-300'
-                                : 'border-[#f5c542]/50 text-[#f5c542]'
+                                    ? 'border-emerald-400/60 bg-emerald-950/50 text-emerald-300'
+                                    : 'border-[#f5c542]/50 text-[#f5c542]'
                                 }`}
                         >
                             {isPaused ? (
@@ -1631,11 +1638,13 @@ export function LiveStage() {
                                     }}
                                     title={`Tap to shortlist or pre-set Auto-Bid cap for ${up.name}`}
                                     className={`inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 transition ${isTarget
-                                        ? 'border-[#f5c542] bg-[#f5c542]/15 font-black text-[#ffe07d]'
-                                        : 'border-white/15 bg-[#061533] text-slate-200 hover:border-[#00b8ff]'
+                                            ? 'border-[#f5c542] bg-[#f5c542]/15 font-black text-[#ffe07d]'
+                                            : 'border-white/15 bg-[#061533] text-slate-200 hover:border-[#00b8ff]'
                                         }`}
                                 >
-                                    {isTarget && <Star className="h-2.5 w-2.5 fill-current text-[#f5c542]" />}
+                                    {isTarget && (
+                                        <Star className="h-2.5 w-2.5 fill-current text-[#f5c542]" />
+                                    )}
                                     <span>{up.name}</span>
                                     <span className="text-[9px] text-[#00b8ff]">
                                         ({up.rating ?? 80})
@@ -1672,16 +1681,16 @@ export function LiveStage() {
             <MidJoinPicker />
             <LateRetentionCard />
 
-            {/* MAIN TWO-COLUMN BROADCAST GRID */}
-            <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-12 lg:gap-3">
-                {/* LEFT STAGE COLUMN (8 COLS) */}
-                <div className="space-y-2.5 lg:col-span-8 lg:space-y-3">
+            {/* ==================== ASYMMETRIC BROADCAST STAGE (8fr STAGE / 4fr STICKY RAIL) ==================== */}
+            <div className="auction-asymmetric-stage">
+                {/* LEFT STAGE COLUMN (8fr) */}
+                <div className="space-y-3">
                     {!player ? (
                         <motion.div
                             key={`${room.res_kind}_${room.res_pid}`}
                             initial={{ scale: 0.96, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
-                            className="ipl-panel-accent stamp-slam flex min-h-[220px] flex-col items-center justify-center gap-2.5 p-5 text-center sm:min-h-[260px]"
+                            className="ipl-panel-accent auction-stage-breath stamp-slam flex min-h-[240px] flex-col items-center justify-center gap-3 text-center sm:min-h-[280px]"
                             style={{
                                 borderColor:
                                     room.res_kind === 'sold' && room.res_team
@@ -1708,10 +1717,15 @@ export function LiveStage() {
                                     <div className="ipl-skew-both bg-emerald-500 px-5 py-1 font-mono text-xs font-black tracking-[0.2em] text-[#041024]">
                                         HAMMER DOWN — SOLD
                                     </div>
-                                    <div className="font-broadcast text-4xl leading-none font-bold text-white sm:text-5xl">
-                                        {room.res_pid
-                                            ? playersMap[String(room.res_pid)]?.name ?? 'Player'
-                                            : 'Player'}
+                                    <div className="auction-player-title text-white">
+                                        <span className="auction-reveal-mask">
+                                            <span className="auction-reveal-line">
+                                                {room.res_pid
+                                                    ? playersMap[String(room.res_pid)]?.name ??
+                                                    'Player'
+                                                    : 'Player'}
+                                            </span>
+                                        </span>
                                     </div>
                                     {room.res_team && (
                                         <div className="flex items-center gap-2 font-mono text-sm font-black text-[#f5c542] sm:text-base">
@@ -1731,10 +1745,15 @@ export function LiveStage() {
                                     <div className="ipl-skew-both bg-rose-600 px-5 py-1 font-mono text-xs font-black tracking-[0.2em] text-white">
                                         PASSED — UNSOLD
                                     </div>
-                                    <div className="font-broadcast text-4xl leading-none font-bold text-white sm:text-5xl">
-                                        {room.res_pid
-                                            ? playersMap[String(room.res_pid)]?.name ?? 'Player'
-                                            : 'Player'}
+                                    <div className="auction-player-title text-white">
+                                        <span className="auction-reveal-mask">
+                                            <span className="auction-reveal-line">
+                                                {room.res_pid
+                                                    ? playersMap[String(room.res_pid)]?.name ??
+                                                    'Player'
+                                                    : 'Player'}
+                                            </span>
+                                        </span>
                                     </div>
                                 </>
                             ) : (
@@ -1766,22 +1785,22 @@ export function LiveStage() {
                         </motion.div>
                     ) : (
                         <>
-                            {/* 1. ZERO-SCROLL COMPACT PLAYER SPOTLIGHT CARD */}
+                            {/* 1. PLAYER SPOTLIGHT CARD (WHITE SPACE + TEXT REVEAL + FLUID/VARIABLE FONT) */}
                             <AnimatePresence mode="wait">
                                 <motion.div
                                     key={curPidStr}
                                     initial={{ opacity: 0, y: 6 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     exit={{ opacity: 0, y: -5 }}
-                                    transition={{ duration: 0.15 }}
-                                    className={`ipl-panel-accent p-3 sm:p-4 ${isWar ? 'war-pulse' : ''
+                                    transition={{ duration: 0.16 }}
+                                    className={`ipl-panel-accent hud-scanline auction-stage-breath ${isWar ? 'war-pulse' : ''
                                         }`}
                                 >
                                     {watched && (
                                         <div
-                                            className={`mb-2 flex items-center gap-2 rounded-sm border px-2.5 py-1 font-mono text-[10px] font-black uppercase ${overLimit
-                                                ? 'border-rose-400 bg-rose-950/80 text-rose-200'
-                                                : 'border-[#f5c542] bg-[#2a2208]/80 text-[#ffe07d]'
+                                            className={`mb-3 flex items-center gap-2 rounded-sm border px-2.5 py-1 font-mono text-[10px] font-black uppercase ${overLimit
+                                                    ? 'border-rose-400 bg-rose-950/80 text-rose-200'
+                                                    : 'border-[#f5c542] bg-[#2a2208]/80 text-[#ffe07d]'
                                                 }`}
                                         >
                                             <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
@@ -1791,11 +1810,11 @@ export function LiveStage() {
                                         </div>
                                     )}
 
-                                    <div className="flex items-stretch gap-3 sm:gap-4">
+                                    <div className="flex items-stretch gap-3.5 sm:gap-5">
                                         <PlayerPhoto
                                             player={player}
                                             teamAccent={room.bidder ? leadingCol : undefined}
-                                            className="h-28 w-24 sm:h-48 sm:w-44"
+                                            className="h-28 w-24 shrink-0 sm:h-48 sm:w-44"
                                         />
 
                                         <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5">
@@ -1843,8 +1862,8 @@ export function LiveStage() {
                                                                 : 'Star as shortlist target'
                                                         }
                                                         className={`rounded-sm border p-1 transition ${watched
-                                                            ? 'border-[#f5c542] bg-[#f5c542]/20 text-[#f5c542]'
-                                                            : 'border-white/15 bg-[#061533] text-slate-400 hover:border-[#f5c542] hover:text-[#f5c542]'
+                                                                ? 'border-[#f5c542] bg-[#f5c542]/20 text-[#f5c542]'
+                                                                : 'border-white/15 bg-[#061533] text-slate-400 hover:border-[#f5c542] hover:text-[#f5c542]'
                                                             }`}
                                                     >
                                                         <Star
@@ -1854,17 +1873,24 @@ export function LiveStage() {
                                                     </button>
                                                 </div>
 
+                                                {/* TEXT REVEAL + FLUID & VARIABLE FONT NAME */}
                                                 {nameParts.first && (
-                                                    <div className="truncate text-sm leading-tight font-semibold italic text-slate-200 sm:text-lg">
-                                                        {nameParts.first}
+                                                    <div className="auction-reveal-mask truncate text-sm leading-tight font-semibold italic text-slate-200 sm:text-lg">
+                                                        <span className="auction-reveal-line">
+                                                            {nameParts.first}
+                                                        </span>
                                                     </div>
                                                 )}
-                                                <h2 className="font-broadcast truncate text-4xl leading-[0.9] font-bold italic text-white sm:text-6xl">
-                                                    {nameParts.last}
+                                                <h2 className="auction-player-title italic text-white">
+                                                    <span className="auction-reveal-mask">
+                                                        <span className="auction-reveal-line reveal-line-delay-1">
+                                                            {nameParts.last}
+                                                        </span>
+                                                    </span>
                                                 </h2>
-                                                <div className="mt-1 h-0.5 w-16 bg-[#00b8ff] sm:mt-1.5 sm:w-24" />
+                                                <div className="mt-1.5 h-0.5 w-16 bg-[#00b8ff] sm:w-24" />
 
-                                                <div className="mt-1.5 flex flex-wrap items-center gap-1.5 sm:mt-2.5 sm:gap-2">
+                                                <div className="mt-2 flex flex-wrap items-center gap-1.5 sm:mt-3 sm:gap-2">
                                                     <span className="ipl-skew-right bg-[#f5c542] px-2.5 py-0.5 font-mono text-[10px] font-black tracking-wide text-[#041024] uppercase sm:px-3 sm:text-[11px]">
                                                         {player.role}
                                                     </span>
@@ -1888,7 +1914,7 @@ export function LiveStage() {
                                                 </div>
                                             </div>
 
-                                            <div className="mt-2 space-y-1 text-xs text-slate-200 sm:mt-3">
+                                            <div className="mt-2.5 space-y-1 text-xs text-slate-200 sm:mt-3">
                                                 <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px] text-[var(--text-muted)] sm:gap-2 sm:text-[11px]">
                                                     <span>
                                                         BASE:{' '}
@@ -1944,67 +1970,101 @@ export function LiveStage() {
                                 </motion.div>
                             </AnimatePresence>
 
-                            {/* 2. CURRENT BID + SCOUT METER + 60 FPS TIMER + COLLAPSIBLE PROXY + REACTIONS */}
+                            {/* 2. BENTO GRID BID HUD + KINETIC BID SURGE + FLUID TIMER + PROXY + REACTIONS */}
                             <div className="ipl-panel-accent overflow-hidden">
-                                <div className="flex items-center justify-between gap-3 px-3 py-2.5 sm:px-4 sm:py-3.5">
-                                    <div className="flex items-center gap-3 sm:gap-4">
-                                        {room.bidder ? (
-                                            <TeamShield
-                                                team={room.bidder}
-                                                size="md"
-                                                className="sm:h-12 sm:w-12"
-                                            />
-                                        ) : (
-                                            <span className="flex h-10 w-10 items-center justify-center rounded-sm border border-[#3898ff]/40 bg-[#061533] text-[#f5c542] sm:h-12 sm:w-12">
-                                                <Gavel className="h-5 w-5 sm:h-6 sm:w-6" />
+                                <div className="auction-bento-hud p-3 sm:p-4">
+                                    {/* FEATURED BENTO TILE (7 cols x 2 rows): CURRENT BID + KINETIC TYPOGRAPHY */}
+                                    <div className="auction-bento-bid hud-tile flex flex-col justify-between gap-2 p-3.5 sm:p-5">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <span className="font-mono text-[9px] font-black tracking-widest text-[var(--text-muted)] uppercase sm:text-[10px]">
+                                                {room.bidder ? 'CURRENT HIGHEST BID' : 'BASE PRICE'}
                                             </span>
-                                        )}
+                                            <span
+                                                title={scoutSignal.detail}
+                                                className={`inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 font-mono text-[9px] font-black uppercase ${scoutSignal.badgeClass}`}
+                                            >
+                                                <TrendingUp className="h-2.5 w-2.5" />
+                                                {scoutSignal.label}
+                                                <span className="hidden opacity-85 sm:inline">
+                                                    · EST {formatCr(scoutSignal.fairValue)}
+                                                </span>
+                                            </span>
+                                        </div>
 
-                                        <div>
-                                            <div className="flex flex-wrap items-center gap-1.5">
-                                                <span className="font-mono text-[9px] font-black tracking-widest text-[var(--text-muted)] uppercase sm:text-[10px]">
-                                                    {room.bidder ? 'CURRENT BID' : 'BASE PRICE'}
+                                        <div className="flex items-center gap-3.5 py-1 sm:gap-4">
+                                            {room.bidder ? (
+                                                <TeamShield
+                                                    team={room.bidder}
+                                                    size="md"
+                                                    className="shrink-0 sm:h-12 sm:w-12"
+                                                />
+                                            ) : (
+                                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-[#3898ff]/40 bg-[#061533] text-[#f5c542] sm:h-12 sm:w-12">
+                                                    <Gavel className="h-5 w-5 sm:h-6 sm:w-6" />
                                                 </span>
-                                                {/* PHASE 5: LIVE SCOUT VALUE METER */}
-                                                <span
-                                                    title={scoutSignal.detail}
-                                                    className={`inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 font-mono text-[9px] font-black uppercase ${scoutSignal.badgeClass}`}
-                                                >
-                                                    <TrendingUp className="h-2.5 w-2.5" />
-                                                    {scoutSignal.label}
-                                                    <span className="hidden opacity-85 sm:inline">
-                                                        · EST {formatCr(scoutSignal.fairValue)}
-                                                    </span>
-                                                </span>
-                                            </div>
-                                            <motion.div
-                                                key={`${room.bidder}_${curVal}`}
-                                                initial={{ scale: 1.07 }}
-                                                animate={{ scale: 1 }}
-                                                className="font-broadcast tabular-nums text-4xl leading-none font-bold text-[#f5c542] sm:text-6xl"
+                                            )}
+
+                                            {/* KINETIC TYPOGRAPHY: Variable-weight surge on every bid raise */}
+                                            <div
+                                                key={`${curPidStr}-${room.bidder ?? 'base'}-${curVal}`}
+                                                className="auction-bid-kinetic text-[#f5c542]"
                                             >
                                                 {curVal.toFixed(2)} Cr
-                                            </motion.div>
-                                            <div className="font-mono text-[11px] font-bold text-slate-200 sm:text-xs">
-                                                {room.bidder
-                                                    ? `Lead: ${room.bidder}${isLeading ? ' (YOU)' : ''
-                                                    }`
-                                                    : 'Awaiting Bid'}
                                             </div>
+                                        </div>
+
+                                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2 font-mono text-[11px] font-bold text-slate-200">
+                                            <span>
+                                                {room.bidder
+                                                    ? `LEAD: ${room.bidder}${isLeading ? ' (YOU)' : ''}`
+                                                    : 'AWAITING OPENING BID'}
+                                            </span>
+                                            <span className="text-[10px] text-[#00b8ff]">
+                                                NEXT: {formatCr(nextBid)}
+                                            </span>
                                         </div>
                                     </div>
 
-                                    <div ref={timerBoxRef} className="text-right">
-                                        <div className="inline-flex items-center gap-1 font-mono text-[9px] font-black tracking-widest text-[var(--text-muted)] uppercase sm:text-[10px]">
-                                            <Clock className="h-3 w-3 text-[#00b8ff] sm:h-3.5 sm:w-3.5" />
-                                            {isPaused ? 'PAUSED' : room.rtm_on ? 'RTM' : 'TIME'}
+                                    {/* TOP-RIGHT BENTO TILE (5 cols): 60 FPS FLUID HAMMER TIMER */}
+                                    <div
+                                        ref={timerBoxRef}
+                                        className="auction-bento-stat hud-tile flex flex-col justify-between p-3 sm:p-4"
+                                    >
+                                        <div className="inline-flex items-center justify-between gap-1 font-mono text-[9px] font-black tracking-widest text-[var(--text-muted)] uppercase sm:text-[10px]">
+                                            <span className="inline-flex items-center gap-1">
+                                                <Clock className="h-3 w-3 text-[#00b8ff] sm:h-3.5 sm:w-3.5" />
+                                                {isPaused ? 'PAUSED' : room.rtm_on ? 'RTM CLOCK' : 'HAMMER'}
+                                            </span>
+                                            <span className="text-slate-400">
+                                                {room.bid_sec || 8}S RESET
+                                            </span>
                                         </div>
                                         <div
-                                            className={`font-broadcast tabular-nums text-4xl leading-none font-bold sm:text-6xl ${isPaused ? 'text-[#f5c542]' : 'text-[#00b8ff]'
+                                            className={`auction-timer-readout mt-1.5 ${isPaused ? 'text-[#f5c542]' : 'text-[#00b8ff]'
                                                 }`}
                                         >
                                             <span ref={timerTextRef}>
                                                 {(room.bid_sec || 8).toFixed(1)} s
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    {/* BOTTOM-RIGHT BENTO TILE (5 cols): FLOOR INTEL & RTM STATUS */}
+                                    <div className="auction-bento-stat hud-tile flex flex-col justify-between p-3 sm:p-4">
+                                        <div className="font-mono text-[9px] font-black tracking-widest text-[var(--text-muted)] uppercase">
+                                            LOT INTEL &amp; RTM
+                                        </div>
+                                        <div className="mt-1.5 flex items-baseline justify-between gap-2 font-mono">
+                                            <span className="tabular-nums text-xs font-black text-white sm:text-sm">
+                                                BASE {formatCr(baseVal)}
+                                            </span>
+                                            <span className="text-[10px] font-black text-[#f5c542] uppercase">
+                                                {room.mode === 'm2' &&
+                                                    origTeam &&
+                                                    origActive &&
+                                                    origRtm > 0
+                                                    ? `${origTeam} RTM (${origRtm})`
+                                                    : `${lotBids.length} BIDS`}
                                             </span>
                                         </div>
                                     </div>
@@ -2018,7 +2078,7 @@ export function LiveStage() {
                                 </div>
 
                                 {/* Compact Action Strip: Collapsible Proxy Pill + Live Reactions */}
-                                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#3898ff]/20 bg-[#051230]/85 px-3 py-1.5">
+                                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#3898ff]/20 bg-[#051230]/85 px-3 py-2">
                                     {myTeam && !room.rtm_on && !hasPassed ? (
                                         <button
                                             type="button"
@@ -2027,8 +2087,8 @@ export function LiveStage() {
                                                 setProxyExpanded((v) => !v);
                                             }}
                                             className={`inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1 font-mono text-[10px] font-black uppercase transition ${proxyArmed
-                                                ? 'border-[#00b8ff] bg-[#00b8ff]/20 text-[#00b8ff]'
-                                                : 'border-[#3898ff]/35 bg-[#061533] text-slate-200 hover:border-[#00b8ff]'
+                                                    ? 'border-[#00b8ff] bg-[#00b8ff]/20 text-[#00b8ff]'
+                                                    : 'border-[#3898ff]/35 bg-[#061533] text-slate-200 hover:border-[#00b8ff]'
                                                 }`}
                                         >
                                             <Bot className="h-3.5 w-3.5" />
@@ -2078,6 +2138,9 @@ export function LiveStage() {
                                                 </button>
                                             ))}
                                             <input
+                                                id="proxy-max-bid"
+                                                name="proxyMaxBid"
+                                                aria-label="Proxy auto-bid ceiling in Crores"
                                                 type="number"
                                                 step={0.5}
                                                 min={baseVal}
@@ -2114,8 +2177,8 @@ export function LiveStage() {
                                                 }
                                             }}
                                             className={`rounded-sm px-3 py-1 text-[10px] font-black uppercase transition ${proxyArmed
-                                                ? 'bg-[#00b8ff] text-[#041024]'
-                                                : 'border border-[#00b8ff]/55 bg-[#0a2352] text-[#00b8ff] hover:bg-[#00b8ff]/20'
+                                                    ? 'bg-[#00b8ff] text-[#041024]'
+                                                    : 'border border-[#00b8ff]/55 bg-[#0a2352] text-[#00b8ff] hover:bg-[#00b8ff]/20'
                                                 }`}
                                         >
                                             {proxyArmed ? 'DISABLE AUTO' : 'ARM AUTO-BID'}
@@ -2139,14 +2202,14 @@ export function LiveStage() {
                                     </span>
                                 </div>
 
-                                <div className="p-3">
+                                <div className="p-3.5">
                                     {lotBids.length === 0 ? (
                                         <div className="font-mono text-xs text-[var(--text-muted)]">
                                             No bids placed on this lot yet. Base price is{' '}
                                             {formatCr(baseVal)}.
                                         </div>
                                     ) : (
-                                        <div className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2">
+                                        <div className="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2">
                                             {lotBids
                                                 .slice(0, 6)
                                                 .reverse()
@@ -2155,9 +2218,9 @@ export function LiveStage() {
                                                     return (
                                                         <div
                                                             key={`${b.team}-${b.amount}-${b.ts}-${idx}`}
-                                                            className={`rounded-sm px-2.5 py-1 font-mono tabular-nums text-xs ${isLatest
-                                                                ? 'bg-[#3f3414]/90 font-black text-[#f5c542] ring-1 ring-[#f5c542]/45'
-                                                                : 'text-slate-200'
+                                                            className={`rounded-sm px-2.5 py-1.5 font-mono tabular-nums text-xs ${isLatest
+                                                                    ? 'bg-[#3f3414]/90 font-black text-[#f5c542] ring-1 ring-[#f5c542]/45'
+                                                                    : 'text-slate-200'
                                                                 }`}
                                                         >
                                                             {b.team} bid {b.amount.toFixed(2)} Cr
@@ -2172,8 +2235,8 @@ export function LiveStage() {
                     )}
                 </div>
 
-                {/* DESKTOP RIGHT SIDEBAR: LIVE TEAM STANDINGS & INTEL INSPECTOR */}
-                <div className="hidden lg:col-span-4 lg:block">
+                {/* STICKY DESKTOP RIGHT SIDEBAR (4fr): LIVE TEAM STANDINGS & INTEL INSPECTOR */}
+                <aside className="auction-sticky-rail hidden lg:block">
                     <LiveTeamInspector
                         franchises={franchiseOverviewList}
                         myTeam={myTeam}
@@ -2183,7 +2246,7 @@ export function LiveStage() {
                             setFranchiseModal({ open: true, team, mode: 'overview' })
                         }
                     />
-                </div>
+                </aside>
             </div>
 
             {/* MOBILE SLIDE-UP BOTTOM SHEET (TEAMS / BID HISTORY) */}
@@ -2242,8 +2305,8 @@ export function LiveStage() {
                                             <div
                                                 key={`${b.team}-${b.amount}-${b.ts}-${idx}`}
                                                 className={`flex items-center justify-between rounded-sm px-3 py-2 font-mono tabular-nums text-xs ${idx === 0
-                                                    ? 'bg-[#3f3414]/90 font-black text-[#f5c542] ring-1 ring-[#f5c542]/45'
-                                                    : 'bg-[#061533] text-slate-200'
+                                                        ? 'bg-[#3f3414]/90 font-black text-[#f5c542] ring-1 ring-[#f5c542]/45'
+                                                        : 'bg-[#061533] text-slate-200'
                                                     }`}
                                             >
                                                 <span className="flex items-center gap-2">
@@ -2263,7 +2326,7 @@ export function LiveStage() {
 
             {/* URGENT FLOATING RTM SPOTLIGHT BAR */}
             {myRtmTurn && (
-                <div className="fixed right-2.5 bottom-36 left-2.5 z-40 mx-auto flex max-w-2xl items-center justify-between gap-2 rounded-sm border border-[#fde68a] bg-gradient-to-r from-[#f5c542] to-orange-500 px-4 py-2.5 text-[#041024] shadow-2xl">
+                <div className="fixed right-2.5 bottom-40 left-2.5 z-40 mx-auto flex max-w-2xl items-center justify-between gap-2 rounded-sm border border-[#fde68a] bg-gradient-to-r from-[#f5c542] to-orange-500 px-4 py-2.5 text-[#041024] shadow-2xl">
                     <span className="flex items-center gap-1.5 font-mono text-xs font-black uppercase">
                         <Zap className="h-4 w-4 shrink-0" />
                         {Number(room.rtm_stage || 1) === 1
@@ -2279,10 +2342,10 @@ export function LiveStage() {
                 </div>
             )}
 
-            {/* CLEAN FIXED BOTTOM BIDDING CONSOLE + PASSED-PLAYER SCOUT MINI-GAME + MOBILE DRAWER TOGGLES */}
-            <div className="fixed right-0 bottom-0 left-0 z-30 border-t border-[#3898ff]/40 bg-[#040d21]/96 px-2.5 pt-1.5 pb-[max(0.6rem,env(safe-area-inset-bottom))]">
+            {/* PINNED BOTTOM BIDDING CONSOLE WITH CLEAN TAP BREATHING ROOM */}
+            <div className="fixed right-0 bottom-0 left-0 z-30 border-t border-[#3898ff]/45 bg-[#040d21]/96 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md">
                 {player && room.status === 'live' && !room.rtm_on && (hasPassed || !myTeam) && (
-                    <div className="mx-auto mb-1.5 flex max-w-6xl flex-wrap items-center justify-between gap-1.5 rounded-sm border border-[#f5c542]/45 bg-[#241c08]/95 px-2.5 py-1 font-mono text-[10px]">
+                    <div className="mx-auto mb-2 flex max-w-6xl flex-wrap items-center justify-between gap-1.5 rounded-sm border border-[#f5c542]/45 bg-[#241c08]/95 px-2.5 py-1 font-mono text-[10px]">
                         <span className="font-black text-[#ffe07d]">
                             SCOUT PREDICT ({scoutScore.points} PTS
                             {scoutScore.streak >= 2 ? ` · 🔥${scoutScore.streak}x` : ''}):
@@ -2301,8 +2364,8 @@ export function LiveStage() {
                                             setLotPrediction({ pid: curPidStr, band: b.key });
                                         }}
                                         className={`rounded-sm border px-2 py-0.5 text-[9px] font-black transition ${picked
-                                            ? 'border-[#f5c542] bg-[#f5c542] text-[#041024]'
-                                            : 'border-white/15 bg-[#040d21] text-slate-200 hover:border-[#f5c542]'
+                                                ? 'border-[#f5c542] bg-[#f5c542] text-[#041024]'
+                                                : 'border-white/15 bg-[#040d21] text-slate-200 hover:border-[#f5c542]'
                                             }`}
                                     >
                                         {b.label}
@@ -2313,7 +2376,7 @@ export function LiveStage() {
                     </div>
                 )}
 
-                <div className="mx-auto mb-1.5 flex max-w-6xl items-center justify-between gap-2 rounded-sm border border-[#3898ff]/25 bg-[#07183b]/90 px-2.5 py-1 font-mono text-[10px]">
+                <div className="mx-auto mb-2 flex max-w-6xl items-center justify-between gap-2 rounded-sm border border-[#3898ff]/25 bg-[#07183b]/90 px-2.5 py-1 font-mono text-[10px]">
                     {squadAdvice && myTeam ? (
                         <span className="truncate font-bold text-slate-200">
                             <span className="text-[#00b8ff]">NEED:</span>{' '}
@@ -2373,12 +2436,12 @@ export function LiveStage() {
                     </div>
                 </div>
 
-                <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-1.5 sm:gap-2">
+                <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2">
                     <button
                         type="button"
                         disabled={btnDisabled}
                         onClick={() => handleBidAction()}
-                        className="paddle-btn flex min-w-[130px] flex-1 items-center justify-center gap-1.5 py-3 text-sm sm:gap-2 sm:text-base"
+                        className="paddle-btn flex min-w-[140px] flex-1 items-center justify-center gap-1.5 py-3.5 text-sm sm:gap-2 sm:text-base"
                     >
                         <Gavel className="h-4 w-4" />
                         {btnLabel}
@@ -2391,7 +2454,7 @@ export function LiveStage() {
                                 disabled={jumpOneDisabled}
                                 onClick={() => handleBidAction(jumpOneBid)}
                                 title={`Jump bid directly to ${formatCr(jumpOneBid)}`}
-                                className="hud-btn-secondary px-2 py-3 font-mono text-[11px] sm:px-3 sm:text-xs"
+                                className="hud-btn-secondary px-2.5 py-3.5 font-mono text-[11px] sm:px-3.5 sm:text-xs"
                             >
                                 +1 CR
                             </button>
@@ -2401,7 +2464,7 @@ export function LiveStage() {
                                 disabled={jumpTwoDisabled}
                                 onClick={() => handleBidAction(jumpTwoBid)}
                                 title={`Jump bid directly to ${formatCr(jumpTwoBid)}`}
-                                className="hud-btn-secondary border-[#00b8ff]/45 px-2 py-3 font-mono text-[11px] text-[#00b8ff] sm:px-3 sm:text-xs"
+                                className="hud-btn-secondary border-[#00b8ff]/45 px-2.5 py-3.5 font-mono text-[11px] text-[#00b8ff] sm:px-3.5 sm:text-xs"
                             >
                                 +2 CR
                             </button>
@@ -2411,7 +2474,7 @@ export function LiveStage() {
                                 disabled={jumpFiveDisabled}
                                 onClick={() => handleBidAction(jumpFiveBid)}
                                 title={`Jump bid directly to ${formatCr(jumpFiveBid)}`}
-                                className="hud-btn-secondary border-[#f5c542]/55 px-2 py-3 font-mono text-[11px] text-[#f5c542] sm:px-3 sm:text-xs"
+                                className="hud-btn-secondary border-[#f5c542]/55 px-2.5 py-3.5 font-mono text-[11px] text-[#f5c542] sm:px-3.5 sm:text-xs"
                             >
                                 +5 CR
                             </button>
@@ -2424,9 +2487,9 @@ export function LiveStage() {
                                     void passLot();
                                 }}
                                 title="Opt out of this player (Hotkey: P) to speed up the auction"
-                                className={`hud-btn-secondary inline-flex items-center gap-1 px-2.5 py-3 font-mono text-xs sm:px-4 ${hasPassed
-                                    ? 'border-rose-500/60 bg-rose-950/60 text-rose-300'
-                                    : 'border-rose-400/45 text-rose-200 hover:border-rose-400'
+                                className={`hud-btn-secondary inline-flex items-center gap-1 px-3 py-3.5 font-mono text-xs sm:px-4 ${hasPassed
+                                        ? 'border-rose-500/60 bg-rose-950/60 text-rose-300'
+                                        : 'border-rose-400/45 text-rose-200 hover:border-rose-400'
                                     }`}
                             >
                                 <XCircle className="h-4 w-4" />
